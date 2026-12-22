@@ -43,22 +43,56 @@ def create_studio_sound(filename, freqs, duration=1.4, volume=0.65):
             wav.writeframes(struct.pack("<h", max(-32767, min(32767, val))))
 
 def create_app_icon(filename):
-    """Erzeugt ein minimalistisches 1024x1024 App-Icon (Dunkle Karte + Gold-Chip)"""
-    try:
-        from PIL import Image, ImageDraw
-        size = 1024
-        img = Image.new("RGBA", (size, size), (14, 14, 16, 255))
-        draw = ImageDraw.Draw(img)
-        # Karte
-        draw.rounded_rectangle([140, 270, 884, 754], radius=64, fill=(28, 30, 36, 255), outline=(65, 70, 82, 255), width=6)
-        # Goldener Chip
-        draw.rounded_rectangle([220, 440, 360, 545], radius=22, fill=(218, 175, 68, 255), outline=(165, 125, 35, 255), width=4)
-        draw.line([266, 440, 266, 545], fill=(150, 110, 25, 255), width=4)
-        draw.line([314, 440, 314, 545], fill=(150, 110, 25, 255), width=4)
-        draw.line([220, 492, 360, 492], fill=(150, 110, 25, 255), width=4)
-        # Dezenter Akzentbalken
-        draw.rounded_rectangle([220, 625, 520, 650], radius=12, fill=(255, 255, 255, 90))
-        img.save(filename)
+    """Erzeugt ein vollflächiges 1024x1024 App-Icon: NUR der metallische Gold-Chip ohne Hintergrund"""
+    from PIL import Image, ImageDraw
+    size = 1024
+    img = Image.new("RGB", (size, size))
+    draw = ImageDraw.Draw(img)
+
+    # Vollflächiger metallischer Gold-Verlauf (Champagner-Gold -> 24k Gold -> Tiefes Bronze-Gold)
+    for y in range(size):
+        t = y / size
+        if t < 0.5:
+            k = t * 2
+            r = int(250 * (1 - k) + 218 * k)
+            g = int(226 * (1 - k) + 174 * k)
+            b = int(146 * (1 - k) + 58 * k)
+        else:
+            k = (t - 0.5) * 2
+            r = int(218 * (1 - k) + 168 * k)
+            g = int(174 * (1 - k) + 124 * k)
+            b = int(58 * (1 - k) + 28 * k)
+        draw.line([(0, y), (size, y)], fill=(r, g, b))
+
+    # Feine EMV-Kontaktlinien mit hellem Metall-Glanz & dunkler Gravur
+    line_col = (88, 62, 12)
+    glow_col = (255, 242, 195)
+    lw = 18
+
+    lx1 = int(size * 0.32)
+    lx2 = int(size * 0.68)
+
+    # Vertikale Hauptbahnen (mit feiner Glanzkante daneben für 3D-Tiefe)
+    draw.line([(lx1 + 6, 0), (lx1 + 6, size)], fill=glow_col, width=6)
+    draw.line([(lx2 + 6, 0), (lx2 + 6, size)], fill=glow_col, width=6)
+    draw.line([(lx1, 0), (lx1, size)], fill=line_col, width=lw)
+    draw.line([(lx2, 0), (lx2, size)], fill=line_col, width=lw)
+
+    # Horizontale Segmente links & rechts
+    for frac in (0.33, 0.67):
+        hy = int(size * frac)
+        draw.line([(0, hy + 6), (lx1, hy + 6)], fill=glow_col, width=6)
+        draw.line([(lx2, hy + 6), (size, hy + 6)], fill=glow_col, width=6)
+        draw.line([(0, hy), (lx1, hy)], fill=line_col, width=lw)
+        draw.line([(lx2, hy), (size, hy)], fill=line_col, width=lw)
+
+    # Zentrales Kontaktfeld
+    cy = size // 2
+    draw.line([(lx1, cy + 6), (lx2, cy + 6)], fill=glow_col, width=6)
+    draw.line([(lx1, cy), (lx2, cy)], fill=line_col, width=lw)
+
+    img.save(filename)
+    img.save("icon.png")
     except Exception:
         pass
 
