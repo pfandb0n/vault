@@ -172,4 +172,4 @@ def main(page: ft.Page):
     refresh_wallet()
 
 
-ft.app(main)
+ft.run(main)
