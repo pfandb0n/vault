@@ -7,6 +7,9 @@ Features:
 
 Ich bin noch nicht ganz fertig, da die Github Actions Macs überlastet sind. Wenn ich fertig bin, dann landet die fertige .ipa in den Releases.
 
-Gecoded wurde dies für das iPhone 7 und wird über Trollstore installiert.
+Sorry für die Verspätung.
 
-Viel Spaß!
+<img width="1365" height="719" alt="image" src="https://github.com/user-attachments/assets/4371be9d-cd76-475c-8c66-abb196a361a1" />
+
+
+Gecoded wurde dies für das iPhone 7 und wird über Trollstore installiert.
