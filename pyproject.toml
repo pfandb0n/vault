@@ -1,0 +1,16 @@
+[project]
+name = "vault"
+version = "2.0.0"
+description = "NFC Wallet"
+authors = [{ name = "Pfandb0n" }]
+dependencies = [
+    "flet",
+]
+
+[tool.flet]
+org = "com.pfandb0n"
+product = "Vault"
+
+[tool.flet.splash]
+color = "#09090B"
+dark_color = "#09090B"
