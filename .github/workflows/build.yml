@@ -1,8 +1,6 @@
 name: Build Vault v2 IPA
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
 
 jobs:
