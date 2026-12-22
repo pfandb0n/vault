@@ -210,7 +210,23 @@ def main(page: ft.Page):
         ],
     )
 
-    page.add(header, ft.Divider(height=12, color=ft.Colors.TRANSPARENT), cards_column)
+    footer = ft.Container(
+        padding=ft.Padding.only(top=8),
+        alignment=ft.Alignment(0, 0),
+        content=ft.Text(
+            "© Pfandb0n",
+            size=11,
+            weight=ft.FontWeight.W_500,
+            color=ft.Colors.WHITE24,
+        ),
+    )
+
+    page.add(
+        header,
+        ft.Divider(height=12, color=ft.Colors.TRANSPARENT),
+        cards_column,
+        footer,
+    )
     refresh_wallet()
 
 ft.run(main)
