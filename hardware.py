@@ -19,7 +19,8 @@ _active_players = []
 
 def play_sound(sound_name):
     """Spielt hochwertige WAV-Sounds nativ auf iOS ab"""
-    path = os.path.abspath(f"assets/sounds/{sound_name}.wav")
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(base_dir, "assets", "sounds", f"{sound_name}.wav")
     if not os.path.exists(path):
         return
     if IS_IOS:
