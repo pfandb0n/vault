@@ -28,7 +28,7 @@ jobs:
 
       - name: Unsignierte iOS-App bauen
         run: |
-          flet build ipa --no-codesign --org com.deinname --project walletklon
+          flet build ipa --no-codesign --org com.pfandb0n --project walletklon
 
       - name: Entitlements einbetten & IPA packen
         run: |
