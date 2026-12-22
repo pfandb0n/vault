@@ -1,4 +1,4 @@
-name: Build TrollStore Wallet IPA
+name: Build Vault v2 IPA
 
 on:
   push:
@@ -18,17 +18,18 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Flet & Abhängigkeiten installieren
+      - name: Abhängigkeiten installieren & Assets generieren
         run: |
           python -m pip install --upgrade pip
-          pip install flet pyobjus
+          pip install flet pyobjus pillow
+          python generate_assets.py
 
-      - name: ldid für TrollStore-Entitlements installieren
+      - name: ldid installieren
         run: brew install ldid
 
       - name: Unsignierte iOS-App bauen
         run: |
-          yes | flet build ipa --yes --org com.pfandb0n --project walletklon --flutter-build-args="--no-codesign" || true
+          yes | flet build ipa --yes --org com.pfandb0n --project vault --flutter-build-args="--no-codesign" || true
           APP_PATH=$(find build -name "*.app" -path "*iphoneos*" 2>/dev/null | head -n 1)
           if [ -z "$APP_PATH" ]; then
             cd build/flutter
@@ -43,11 +44,10 @@ jobs:
         run: |
           cd dist
           ldid -S../entitlements.plist Payload/*.app
-          zip -qr WalletKlon_TrollStore.ipa Payload
+          zip -qr Vault_v2_TrollStore.ipa Payload
 
       - name: Fertige IPA bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: WalletKlon-IPA
-          path: dist/WalletKlon_TrollStore.ipa
-
+          name: Vault-v2-IPA
+          path: dist/Vault_v2_TrollStore.ipa
