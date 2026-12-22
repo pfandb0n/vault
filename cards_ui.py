@@ -2,7 +2,11 @@ import flet as ft
 import json
 import os
 
-STORAGE_FILE = "wallet_cards.json"
+# Nutzt /var/mobile/Documents auf dem iPhone (unsandboxed), sonst lokalen Ordner am PC
+if os.path.exists("/var/mobile/Documents"):
+    STORAGE_FILE = "/var/mobile/Documents/vault_cards.json"
+else:
+    STORAGE_FILE = "wallet_cards.json"
 
 CARD_THEMES = {
     "Obsidian Matt": {"colors": ["#141519", "#23252E"], "badge": "PRIVATE PASS", "accent": "#E5C158"},
