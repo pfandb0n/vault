@@ -28,18 +28,25 @@ jobs:
 
       - name: Unsignierte iOS-App bauen
         run: |
-          flet build ipa --no-codesign --org com.pfandb0n --project walletklon
+          flet build ipa --org com.pfandb0n --project walletklon --flutter-build-args="--no-codesign" || true
+          APP_PATH=$(find build -name "*.app" -path "*iphoneos*" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            cd build/flutter
+            flutter build ios --release --no-codesign
+            APP_PATH=$(find build -name "*.app" -path "*iphoneos*" | head -n 1)
+            cd ../..
+          fi
+          mkdir -p dist/Payload
+          cp -r "$APP_PATH" dist/Payload/
 
       - name: Entitlements einbetten & IPA packen
         run: |
-          cd build/ipa
-          unzip -q *.ipa
-          rm *.ipa
-          ldid -S../../entitlements.plist Payload/*.app
+          cd dist
+          ldid -S../entitlements.plist Payload/*.app
           zip -qr WalletKlon_TrollStore.ipa Payload
 
       - name: Fertige IPA bereitstellen
         uses: actions/upload-artifact@v4
         with:
           name: WalletKlon-IPA
-          path: build/ipa/WalletKlon_TrollStore.ipa
+          path: dist/WalletKlon_TrollStore.ipa
