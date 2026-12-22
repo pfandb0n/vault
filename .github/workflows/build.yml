@@ -25,16 +25,15 @@ jobs:
       - name: ldid installieren
         run: brew install ldid
 
-      - name: Unsignierte iOS-App bauen
+      - name: Unsignierte iOS-App bauen (mit macOS-15 Fix)
         run: |
           yes | flet build ipa --yes --org com.pfandb0n --project vault --flutter-build-args="--no-codesign" || true
+          find ~/.pub-cache -name "PathMonitorConnectivityProvider.swift" -exec sed -i '' 's/path.isUltraConstrained/false/g' {} +
+          FLUTTER_BIN=$(find ~/flutter -name flutter -type f 2>/dev/null | head -n 1)
+          cd build/flutter
+          "$FLUTTER_BIN" build ios --release --no-codesign
+          cd ../..
           APP_PATH=$(find build -name "*.app" | grep -E "iphoneos|xcarchive" | head -n 1)
-          if [ -z "$APP_PATH" ]; then
-            cd build/flutter
-            flutter build ios --release --no-codesign
-            cd ../..
-            APP_PATH=$(find build -name "*.app" | grep -E "iphoneos|xcarchive" | head -n 1)
-          fi
           echo "Gefundene App: $APP_PATH"
           mkdir -p dist/Payload
           cp -r "$APP_PATH" dist/Payload/
