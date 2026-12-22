@@ -29,9 +29,9 @@ jobs:
         run: |
           yes | flet build ipa --yes --org com.pfandb0n --project vault --flutter-build-args="--no-codesign" || true
           find ~/.pub-cache -name "PathMonitorConnectivityProvider.swift" -exec sed -i '' 's/path\.isUltraConstrained/false/g' {} +
-          find ~/.pub-cache -name "FPPDeviceInfoPlusPlugin.m" -exec perl -i -pe 's/^.*isiOSAppOnVision.*$/BOOL isiOSAppOnVision = NO;/g' {} +
-          echo "Prüfe Zeile 30-38 in FPPDeviceInfoPlusPlugin.m:"
-          find ~/.pub-cache -name "FPPDeviceInfoPlusPlugin.m" -exec sed -n '30,38p' {} +
+          find ~/.pub-cache -name "FPPDeviceInfoPlusPlugin.m" -exec perl -i -pe 's/\[\s*\[NSProcessInfo\s+processInfo\]\s+isiOSAppOnVision\s*\]/NO/g; s/\[[a-zA-Z0-9_.]+\s+isiOSAppOnVision\]/NO/g' {} +
+          echo "Prüfe verbliebene Vorkommen in FPPDeviceInfoPlusPlugin.m:"
+          find ~/.pub-cache -name "FPPDeviceInfoPlusPlugin.m" -exec grep -n "isiOSAppOnVision" {} + || echo "Keine Vorkommen mehr!"
           FLUTTER_BIN=$(find ~/flutter -name flutter -type f 2>/dev/null | head -n 1)
           cd build/flutter
           "$FLUTTER_BIN" build ios --release --no-codesign
