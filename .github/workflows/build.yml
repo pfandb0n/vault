@@ -29,6 +29,7 @@ jobs:
         run: |
           yes | flet build ipa --yes --org com.pfandb0n --project vault --flutter-build-args="--no-codesign" || true
           find ~/.pub-cache -name "PathMonitorConnectivityProvider.swift" -exec sed -i '' 's/path.isUltraConstrained/false/g' {} +
+          find ~/.pub-cache -name "FPPDeviceInfoPlusPlugin.m" -exec sed -i '' 's/\[processInfo isiOSAppOnVision\]/NO/g; s/processInfo\.isiOSAppOnVision/NO/g' {} +
           FLUTTER_BIN=$(find ~/flutter -name flutter -type f 2>/dev/null | head -n 1)
           cd build/flutter
           "$FLUTTER_BIN" build ios --release --no-codesign
