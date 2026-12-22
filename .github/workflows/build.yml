@@ -22,21 +22,40 @@ jobs:
           pip install flet pillow
           python generate_assets.py
 
-      - name: ldid installieren
+      - name: ldid installieren (ohne Brew-Update)
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+          HOMEBREW_NO_INSTALL_CLEANUP: 1
         run: brew install ldid
 
       - name: Unsignierte iOS-App bauen
         run: |
-          yes | flet build ipa --yes --org com.pfandb0n --project vault --flutter-build-args="--no-codesign" || true
+          # Flet Projekt initialisieren & bauen (ohne Endlos-yes)
+          flet build ipa --yes --org com.pfandb0n --project vault --flutter-build-args="--no-codesign" || true
+
+          # Deine Kompatibilitäts-Patches für ältere Xcode/SDK-Versionen
           find ~/.pub-cache -name "PathMonitorConnectivityProvider.swift" -exec sed -i '' 's/path\.isUltraConstrained/false/g' {} +
           find ~/.pub-cache -name "FPPDeviceInfoPlusPlugin.m" -exec perl -i -pe 's/\[\s*\[NSProcessInfo\s+processInfo\]\s+isiOSAppOnVision\s*\]/NO/g; s/\[[a-zA-Z0-9_.]+\s+isiOSAppOnVision\]/NO/g' {} +
-          echo "Prüfe verbliebene Vorkommen in FPPDeviceInfoPlusPlugin.m:"
-          find ~/.pub-cache -name "FPPDeviceInfoPlusPlugin.m" -exec grep -n "isiOSAppOnVision" {} + || echo "Keine Vorkommen mehr!"
-          FLUTTER_BIN=$(find ~/flutter -name flutter -type f 2>/dev/null | head -n 1)
+
+          # Flutter-Binary zuverlässig suchen
+          FLUTTER_BIN=$(find ~ -path "*/bin/flutter" -type f 2>/dev/null | head -n 1)
+          echo "Gefundenes Flutter: $FLUTTER_BIN"
+
+          if [ -z "$FLUTTER_BIN" ]; then
+            echo "FEHLER: Flutter wurde nicht gefunden!"
+            exit 1
+          fi
+
           cd build/flutter
           "$FLUTTER_BIN" build ios --release --no-codesign
           cd ../..
+
           APP_PATH=$(find build -name "*.app" | grep -E "iphoneos|xcarchive" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "FEHLER: Keine .app Datei gefunden!"
+            exit 1
+          fi
+
           mkdir -p dist/Payload
           cp -r "$APP_PATH" dist/Payload/
 
