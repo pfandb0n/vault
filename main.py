@@ -1,3 +1,6 @@
+import os
+if os.path.exists("/var/mobile"):
+    os.environ["HOME"] = "/var/mobile"
 import flet as ft
 from cards_ui import CARD_THEMES, load_cards, save_cards, build_card_widget
 from hardware import play_sound, scan_nfc_uid, start_nfc_emulation, verify_touch_id
