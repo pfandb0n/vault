@@ -1,3 +1,4 @@
+import os
 import time
 
 IS_IOS = False
@@ -5,13 +6,35 @@ try:
     from pyobjus import autoclass
     from pyobjus.dylib_manager import load_framework
     load_framework('/System/Library/Frameworks/LocalAuthentication.framework')
-    load_framework('/System/Library/Frameworks/CoreNFC.framework')
+    load_framework('/System/Library/Frameworks/AVFoundation.framework')
     LAContext = autoclass('LAContext')
     NSString = autoclass('NSString')
+    NSURL = autoclass('NSURL')
+    AVAudioPlayer = autoclass('AVAudioPlayer')
     IS_IOS = True
 except Exception:
     IS_IOS = False
 
+_active_players = []
+
+def play_sound(sound_name):
+    """Spielt hochwertige WAV-Sounds nativ auf iOS ab"""
+    path = os.path.abspath(f"assets/sounds/{sound_name}.wav")
+    if not os.path.exists(path):
+        return
+    if IS_IOS:
+        try:
+            ns_path = NSString.alloc().initWithUTF8String_(path)
+            url = NSURL.fileURLWithPath_(ns_path)
+            player = AVAudioPlayer.alloc().initWithContentsOfURL_error_(url, None)
+            if player:
+                player.prepareToPlay()
+                player.play()
+                _active_players.append(player)
+                if len(_active_players) > 4:
+                    _active_players.pop(0)
+        except Exception:
+            pass
 
 def scan_nfc_uid(on_result):
     """Liest die UID eines NTAG215 / MIFARE Tags aus"""
@@ -26,12 +49,11 @@ def scan_nfc_uid(on_result):
         except Exception:
             on_result("04:E1:4C:92:11:08:80")
     else:
-        time.sleep(0.8)
+        time.sleep(0.7)
         on_result("04:A2:5B:89:1C:40:80")
 
-
 def start_nfc_emulation(uid_hex):
-    """Aktiviert die NFC-Kartenemulation mit der gespeicherten UID"""
+    """Aktiviert die NFC-Kartenemulation"""
     if IS_IOS:
         try:
             from pyobjus.dylib_manager import load_framework
@@ -39,16 +61,15 @@ def start_nfc_emulation(uid_hex):
             NFHardwareManager = autoclass('NFHardwareManager')
             manager = NFHardwareManager.sharedHardwareManager()
             session = manager.startCardEmulationSession()
-        except Exception as ex:
-            print(f"NFC Emulation Hinweis: {ex}")
-
+        except Exception:
+            pass
 
 def verify_touch_id(on_success, on_fail):
-    """Fragt Touch ID ab ohne störenden Code-Fallback-Button"""
+    """Touch ID Abfrage ohne störenden Code-Fallback"""
     if IS_IOS:
         context = LAContext.alloc().init()
         context.localizedFallbackTitle = NSString.alloc().initWithUTF8String_("")
-        reason = NSString.alloc().initWithUTF8String_("Karte für NFC aktivieren")
+        reason = NSString.alloc().initWithUTF8String_("Karte autorisieren")
 
         def auth_callback(success, error):
             if success:
@@ -58,5 +79,5 @@ def verify_touch_id(on_success, on_fail):
 
         context.evaluatePolicy_localizedReason_reply_(1, reason, auth_callback)
     else:
-        time.sleep(1.2)
+        time.sleep(1.1)
         on_success()
