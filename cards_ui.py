@@ -2,7 +2,6 @@ import flet as ft
 import json
 import os
 
-# Nutzt /var/mobile/Documents auf dem iPhone (unsandboxed), sonst lokalen Ordner am PC
 if os.path.exists("/var/mobile/Documents"):
     STORAGE_FILE = "/var/mobile/Documents/vault_cards.json"
 else:
@@ -55,12 +54,12 @@ def build_card_widget(card, on_tap=None, on_delete=None):
             ft.IconButton(
                 icon=ft.Icons.DELETE_OUTLINE,
                 icon_size=18,
-                icon_color=ft.Colors.WHITE54,
+                icon_color="#8AFFFFFF",
                 on_click=lambda e: on_delete(card),
             )
         )
     else:
-        header_controls.append(ft.Icon(ft.Icons.CONTACTLESS, color=ft.Colors.WHITE60, size=22))
+        header_controls.append(ft.Icon(ft.Icons.CONTACTLESS, color="#99FFFFFF", size=22))
 
     return ft.Container(
         on_click=lambda e: on_tap(card) if on_tap else None,
@@ -73,11 +72,11 @@ def build_card_widget(card, on_tap=None, on_delete=None):
             end=ft.Alignment(1, 1),
             colors=theme["colors"],
         ),
-        border=ft.Border.all(1, ft.Colors.with_opacity(0.12, ft.Colors.WHITE)),
+        border=ft.Border.all(1, "#1FFFFFFF"),
         shadow=ft.BoxShadow(
             spread_radius=0,
             blur_radius=20,
-            color=ft.Colors.with_opacity(0.55, ft.Colors.BLACK),
+            color="#8C000000",
             offset=ft.Offset(0, 10),
         ),
         content=ft.Column(
@@ -88,14 +87,14 @@ def build_card_widget(card, on_tap=None, on_delete=None):
                     alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
                     controls=[
                         build_emv_chip(),
-                        ft.Text(card["uid"], size=11, font_family="monospace", color=ft.Colors.WHITE38),
+                        ft.Text(card["uid"], size=11, font_family="monospace", color="#61FFFFFF"),
                     ],
                 ),
                 ft.Column(
                     spacing=3,
                     controls=[
-                        ft.Text(card["number"], size=17, weight=ft.FontWeight.W_600, color=ft.Colors.WHITE, font_family="monospace"),
-                        ft.Text(card["name"].upper(), size=11, color=ft.Colors.WHITE60),
+                        ft.Text(card["number"], size=17, weight=ft.FontWeight.W_600, color="#FFFFFF", font_family="monospace"),
+                        ft.Text(card["name"].upper(), size=11, color="#99FFFFFF"),
                     ],
                 ),
             ],
