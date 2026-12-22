@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://apple.com">
+<plist version="1.0">
+<dict>
+    <key>com.apple.developer.nfc.readersession.formats</key>
+    <array>
+        <string>NDEF</string>
+        <string>TAG</string>
+    </array>
+    <key>com.apple.private.nearfield.handoff</key>
+    <true/>
+    <key>com.apple.private.nearfield.cardemulation</key>
+    <true/>
+    <key>com.apple.nfcd.session.cardemulation</key>
+    <true/>
+    <key>com.apple.nfcd.session.fielddetect</key>
+    <true/>
+    <key>com.apple.nfcd.hwmanager</key>
+    <true/>
+    <key>get-task-allow</key>
+    <true/>
+</dict>
+</plist>
