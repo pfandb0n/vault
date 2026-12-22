@@ -1,0 +1,45 @@
+name: Build TrollStore Wallet IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: Code herunterladen
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Flet & Abhängigkeiten installieren
+        run: |
+          python -m pip install --upgrade pip
+          pip install flet
+
+      - name: ldid für TrollStore-Entitlements installieren
+        run: brew install ldid
+
+      - name: Unsignierte iOS-App bauen
+        run: |
+          flet build ipa --no-codesign --org com.deinname --project walletklon
+
+      - name: Entitlements einbetten & IPA packen
+        run: |
+          cd build/ipa
+          unzip -q *.ipa
+          rm *.ipa
+          ldid -S../../entitlements.plist Payload/*.app
+          zip -qr WalletKlon_TrollStore.ipa Payload
+
+      - name: Fertige IPA bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: WalletKlon-IPA
+          path: build/ipa/WalletKlon_TrollStore.ipa
