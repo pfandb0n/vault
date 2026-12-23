@@ -12,4 +12,6 @@ Sorry für die Verspätung.
 <img width="1365" height="719" alt="image" src="https://github.com/user-attachments/assets/4371be9d-cd76-475c-8c66-abb196a361a1" />
 
 
+Edit: GitHub Actions hat es ausgespuckt. Die Beta findetst du in den Releases.
+
 Gecoded wurde dies für das iPhone 7 und wird über Trollstore installiert.
